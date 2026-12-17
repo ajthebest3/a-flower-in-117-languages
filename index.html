@@ -1,0 +1,186 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>The Language of Love</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#ffeff5;background:radial-gradient(ellipse at 50% 36%,#200c1c,transparent 58%),#07050b;font:14px Arial,sans-serif;height:100dvh;overflow:hidden;text-align:center}canvas{position:absolute;inset:0;touch-action:none;cursor:grab}header,footer,nav,button{display:flex;align-items:center;justify-content:center}header{position:absolute;inset:4vh 6vw auto;justify-content:space-between}small,select{font:11px monospace;text-transform:uppercase;letter-spacing:2.5px;color:#f4b4cd}button,select{background:transparent;border:none;color:inherit;cursor:pointer}button{border:1px solid #ffbad438;border-radius:40px;width:44px;height:44px}button:hover{background:#fabcda20}svg{width:19px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}footer{position:absolute;bottom:5vh;width:100%;flex-direction:column;gap:2vh}h1{font:italic min(8vh,11vw) Georgia,serif;margin:0;line-height:1.25;font-weight:400;white-space:nowrap;text-shadow:0 0 30px #ff75b350}select{width:175px;text-align:center;appearance:none;color:#ffb1d0;height:44px}option{background:#211521}#openNote{width:auto;padding:0 23px;gap:10px;background:#ffb4d0;color:#350f20;font-weight:600;margin-top:1vh}#openNote:hover{background:#ffd1e2}dialog{padding:42px 30px;color:inherit;background:#21111e;border:1px solid #ffbad440;border-radius:25px;width:min(90vw,390px);font:21px/1.5 Georgia}dialog::backdrop{background:#06020ac9;backdrop-filter:blur(9px)}dialog button{margin:auto}#sound[aria-pressed=true] path:last-child{display:none}#hint{position:absolute;bottom:35%;width:100%;pointer-events:none;font:10px monospace;letter-spacing:2px;color:#cc9ab6;transition:opacity 1s}
+@media(max-height:580px){footer{gap:0;bottom:2vh}#hint{display:none}header{top:2vh}h1{font-size:6vh}}
+</style>
+<canvas aria-label="A rotating pink flower. Drag to turn it."></canvas>
+<header><small>✧ &nbsp; The language of love</small><button id=sound aria-label="Toggle music" aria-pressed=false><svg viewBox="0 0 24 24"><path d="M3 10v4m5-8v12m5-15v18m5-14v10m4-7v4"/><path d="M2 2l20 20"/></svg></button></header>
+<div id=hint>↔ DRAG TO TURN</div>
+<footer><h1 dir=auto>I love you</h1><nav><button id=prev aria-label="Previous language">❮</button><select aria-label="Choose a language"></select><button id=next aria-label="Next language">❯</button></nav>
+<button id=openNote><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 6 9 7 9-7"/></svg>A note for you</button></footer>
+<dialog><small>♡ &nbsp; My love &nbsp; ♡</small><p>I made you a flower that won’t wilt.</p><p>Every tiny word in its petals says the same thing. And if I learned all 117 ways to say it, I’d still want to tell you in my favorite way.</p><p>Holding your hand, looking right at you.</p><i>I love you.</i><br><br><button aria-label="Close note" onclick="this.parentNode.close()">×</button></dialog>
+<script>
+const words=`
+English|I love you
+Hindi|मैं तुमसे प्यार करता हूँ
+French|Je t’aime
+Japanese|愛してる
+Spanish|Te amo
+Italian|Ti amo
+Korean|사랑해
+German|Ich liebe dich
+Portuguese|Eu te amo
+Mandarin|我爱你
+Arabic|أحبك
+Bengali|আমি তোমাকে ভালোবাসি
+Marathi|मी तुझ्यावर प्रेम करतो
+Gujarati|હું તને પ્રેમ કરું છું
+Punjabi|ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ
+Urdu|میں تم سے محبت کرتا ہوں
+Tamil|நான் உன்னை காதலிக்கிறேன்
+Telugu|నేను నిన్ను ప్రేమిస్తున్నాను
+Kannada|ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ
+Malayalam|ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു
+Nepali|म तिमीलाई माया गर्छु
+Sinhala|මම ඔයාට ආදරෙයි
+Odia|ମୁଁ ତୁମକୁ ଭଲ ପାଏ
+Assamese|মই তোমাক ভাল পাওঁ
+Sanskrit|त्वयि स्निह्यामि
+Dutch|Ik hou van jou
+Danish|Jeg elsker dig
+Swedish|Jag älskar dig
+Norwegian|Jeg elsker deg
+Finnish|Rakastan sinua
+Icelandic|Ég elska þig
+Polish|Kocham cię
+Russian|Я тебя люблю
+Ukrainian|Я тебе кохаю
+Belarusian|Я цябе кахаю
+Czech|Miluji tě
+Slovak|Ľúbim ťa
+Slovenian|Ljubim te
+Serbian|Волим те
+Croatian|Volim te
+Bosnian|Volim te
+Bulgarian|Обичам те
+Macedonian|Те сакам
+Albanian|Të dua
+Romanian|Te iubesc
+Hungarian|Szeretlek
+Greek|Σ’ αγαπώ
+Turkish|Seni seviyorum
+Persian|دوستت دارم
+Hebrew|אני אוהב אותך
+Armenian|Ես քեզ սիրում եմ
+Georgian|მიყვარხარ
+Azerbaijani|Səni sevirəm
+Kazakh|Мен сені сүйемін
+Uzbek|Men seni sevaman
+Kyrgyz|Мен сени сүйөм
+Tajik|Ман туро дӯст медорам
+Mongolian|Би чамд хайртай
+Thai|ผมรักคุณ
+Vietnamese|Anh yêu em
+Indonesian|Aku cinta kamu
+Malay|Saya cinta padamu
+Tagalog|Mahal kita
+Cebuano|Gihigugma tika
+Javanese|Aku tresna karo kowe
+Sundanese|Abdi bogoh ka anjeun
+Khmer|ខ្ញុំស្រឡាញ់អ្នក
+Lao|ຂ້ອຍຮັກເຈົ້າ
+Burmese|မင်းကိုချစ်တယ်
+Cantonese|我愛你
+Estonian|Ma armastan sind
+Latvian|Es tevi mīlu
+Lithuanian|Aš tave myliu
+Welsh|Dw i’n dy garu di
+Irish|Tá grá agam duit
+Scottish Gaelic|Tha gaol agam ort
+Breton|Da garout a ran
+Basque|Maite zaitut
+Catalan|T’estimo
+Galician|Quérote
+Maltese|Inħobbok
+Luxembourgish|Ech hunn dech gär
+Frisian|Ik hâld fan dy
+Latin|Te amo
+Esperanto|Mi amas vin
+Afrikaans|Ek is lief vir jou
+Swahili|Nakupenda
+Zulu|Ngiyakuthanda
+Xhosa|Ndiyakuthanda
+Yoruba|Mo nífẹ̀ẹ́ rẹ
+Igbo|A hụrụ m gị n’anya
+Hausa|Ina son ki
+Somali|Waan ku jeclahay
+Amharic|እወድሻለሁ
+Shona|Ndinokuda
+Sesotho|Kea u rata
+Setswana|Ke a go rata
+Kinyarwanda|Ndagukunda
+Luganda|Nkwagala
+Malagasy|Tiako ianao
+Chichewa|Ndimakukonda
+Wolof|Dama la bëgg
+Hawaiian|Aloha au iā ʻoe
+Māori|Aroha ahau ki a koe
+Samoan|Ou te alofa ia te oe
+Tongan|ʻOku ou ʻofa atu
+Fijian|Au domoni iko
+Tahitian|Ua here vau ia oe
+Haitian Creole|Mwen renmen ou
+Quechua|Kuyayki
+Guaraní|Rohayhu
+Navajo|Ayóó anííníshní
+Cherokee|ᎬᎨᏳᎢ
+Yiddish|איך האָב דיך ליב
+Kurdish|Ez ji te hez dikim
+Pashto|زه له تا سره مینه لرم
+Sindhi|مان توسان پيار ڪيان ٿو
+`.trim().split('\n').map(w=>w.split('|'))
+const $=s=>document.querySelector(s),sel=$('select'),title=$('h1'),cv=$('canvas'),ctx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches
+words.forEach(([l],i)=>sel.add(new Option(l+'  ·  '+(i+1)+'/117',i)))
+function show(i){sel.selectedIndex=(i+117)%117;title.textContent=words[sel.selectedIndex][1];title.style.fontSize='';if(title.offsetWidth>innerWidth*.93)title.style.fontSize=parseFloat(getComputedStyle(title).fontSize)*innerWidth*.92/title.offsetWidth+'px'}
+sel.onchange=()=>show(sel.selectedIndex);prev.onclick=()=>show(sel.selectedIndex-1);next.onclick=()=>show(sel.selectedIndex+1)
+openNote.onclick=()=>$('dialog').showModal()
+let ac,timer,n=0
+sound.onclick=()=>{if(timer){clearInterval(timer);timer=null;ac.close()}else{
+ac=new AudioContext();function bell(){let o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=220*2**([0,7,12,16,19,16,12,7,-3,4,9,12,16,12,9,4,-5,2,7,11,14,11,7,2,-7,0,5,9,12,9,7,5][n++%32]/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+2.6);o.connect(g).connect(ac.destination);o.start();o.stop(t+3)}bell();timer=setInterval(bell,470)}sound.setAttribute('aria-pressed',!!timer)}
+const R=Math.random,S=Math.sin,C=Math.cos,pi=Math.PI,points=[],stars=Array.from({length:170},()=>[R(),R(),R()*6])
+function add(r,a,y,k){points.push([r*C(a),y,r*S(a),k])}
+for(let i=0;i<3000;i++){
+let t=R(),u=2*R()-1
+if(i<900)add(.014*R(),R()*7,1.46*t,0)
+else{let f=i%2;add(t*(f?.72:.59),f?.1:3.26,.98+f*.23-t*.52-.14*S(pi*t)+u*.17*S(pi*t),i%7?0:1)}
+}
+for(let i=0;i<19186;i++){
+let j=i%32,l=Math.floor(j/8),t=R()**.64,u=2*R()-1,edge=R()<.14
+if(edge)t=1-R()*.014
+let a=j*pi/4+l*1.19+u*(.62+.1*t)+t*.36
+let r=(.09+t*(.97-l*.232))*(1-.27*u*u*t)
+let y=.23-t*(.55+l*.095)+t**4*(.31-l*.076)+.14*u*u*t+.034*S(5*u+j)*t*t+.035*S(j)
+add(r,a,y,edge?5:2+Math.floor(R()*2+t*1.25))
+}
+let angle=0,drag=null,start=performance.now(),scale,w,h,d
+function resize(){w=innerWidth;h=innerHeight;d=Math.min(devicePixelRatio,2);cv.width=w*d;cv.height=h*d;scale=Math.min(w*.408,h*.226);show(sel.selectedIndex)}
+onresize=resize;resize()
+cv.onpointerdown=e=>{drag=e.clientX;cv.setPointerCapture(e.pointerId);hint.style.opacity=0}
+cv.onpointermove=e=>{if(drag!=null){angle+=(e.clientX-drag)/scale;drag=e.clientX;draw(performance.now())}}
+cv.onlostpointercapture=()=>drag=null
+const palette=['#54daa678','#b1ffcbcc','#bb277d85','#fe489bb0','#ff8cbdd9','#ffd0dded']
+let last=0
+function draw(now){
+let time=(now-start)/1000;if(still)time=9
+if(!still&&drag==null)angle+=Math.min(50,now-last)*.00017
+last=now
+if(!still&&time>6)hint.style.opacity=0
+let bloom=1-(1-Math.min(1,time/1.7))**3
+ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h)
+for(let [x,y,b] of stars){ctx.fillStyle='rgba(255,188,213,'+(.33+.25*S(time+b*8))+')';ctx.fillRect(x*w,y*h,b*.29,b*.29)}
+ctx.translate(w/2,h*.37-scale*.29);let c=C(angle),s=S(angle),tilt=.39+.06*S(time*.48),size=Math.max(.85,scale*.006)
+ctx.globalCompositeOperation='lighter'
+let paths=palette.map(()=>new Path2D()),labels=[]
+for(let i=0;i<points.length;i++){
+let [x,y,z,k]=points[i],b=k<2?1:bloom,X=(k<2?x:x*c-z*s)*scale*b,Y=(y+(k<2?z:x*s+z*c)*tilt*b)*scale
+if(i%13===0)labels.push([X,Y,k,words[Math.floor(i/13)%117][1]])
+else paths[k].rect(X,Y,size,size)
+}
+paths.forEach((p,i)=>{ctx.fillStyle=palette[i];ctx.fill(p)})
+ctx.font=Math.max(2.4,scale*.018)+'px serif';ctx.textAlign='center';ctx.globalAlpha=.68
+for(let [x,y,k,str] of labels){ctx.fillStyle=palette[k];ctx.fillText(str,x,y,scale*.14)}
+ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'
+}
+function loop(t){if(t-last>32)draw(t);requestAnimationFrame(loop)}
+draw(start);if(!still)requestAnimationFrame(loop);else addEventListener('resize',()=>draw(start))
+</script></html>
